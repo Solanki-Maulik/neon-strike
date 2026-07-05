@@ -1,0 +1,6 @@
+{
+  "name": "Neon Strike",
+  "description": "A cyberpunk-themed Air Hockey game with a built-in synthwave music player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
