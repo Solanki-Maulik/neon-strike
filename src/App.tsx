@@ -200,34 +200,46 @@ export default function App() {
       let aiMaxSpeed = 4;
       let targetAiX = GAME_WIDTH / 2;
       let targetAiY = 50;
+      
+      const isPuckBehindAI = puck.y < ai.y - 10;
 
       if (state.difficulty === 'Easy') {
         aiMaxSpeed = 2.5;
-        if (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 50) {
+        if (!isPuckBehindAI && (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 50)) {
           targetAiX = puck.x + (Math.sin(Date.now() / 500) * 30); // wobble
           targetAiX = Math.max(PADDLE_RADIUS + 40, Math.min(GAME_WIDTH - PADDLE_RADIUS - 40, targetAiX)); // Leave corners open
         }
       } else if (state.difficulty === 'Normal') {
         aiMaxSpeed = 4.5;
-        if (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 50) {
+        if (!isPuckBehindAI && (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 50)) {
           targetAiX = puck.x;
         }
       } else if (state.difficulty === 'Hard') {
         aiMaxSpeed = 8;
-        if (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 150) {
+        if (!isPuckBehindAI && (puck.vy < 0 || puck.y < GAME_HEIGHT / 2 + 150)) {
           targetAiX = puck.x;
         }
+      }
+
+      if (isPuckBehindAI && puck.y < GAME_HEIGHT / 2) {
+        // Retreat to give the puck space
+        targetAiY = Math.min(GAME_HEIGHT / 2 - PADDLE_RADIUS, ai.y + 15);
+        // Move X away from puck to unblock the corner
+        if (puck.x < GAME_WIDTH / 2) {
+          targetAiX = Math.min(GAME_WIDTH - PADDLE_RADIUS, puck.x + 80);
+        } else {
+          targetAiX = Math.max(PADDLE_RADIUS, puck.x - 80);
+        }
+      } else if (puck.y < GAME_HEIGHT / 2 && Math.abs(puck.x - ai.x) < 40) {
+        // Slight aggressive pushing if in front
+        targetAiY = Math.max(50, puck.y - 25);
       }
 
       // Move AI X
       if (ai.x < targetAiX - 5) ai.x += Math.min(aiMaxSpeed, targetAiX - ai.x);
       else if (ai.x > targetAiX + 5) ai.x -= Math.min(aiMaxSpeed, ai.x - targetAiX);
       
-      // Move AI Y (slight aggressive pushing)
-      if (puck.y < GAME_HEIGHT / 2 && Math.abs(puck.x - ai.x) < 40) {
-        targetAiY = Math.max(50, puck.y - 25);
-      }
-      
+      // Move AI Y
       if (ai.y < targetAiY - 5) ai.y += aiMaxSpeed;
       else if (ai.y > targetAiY + 5) ai.y -= aiMaxSpeed;
 
